@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Zap, TrendingUp, Users, Target } from 'lucide-react';
+import { Zap, ArrowUpRight } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useApp } from '@/store';
 import { Button } from '@/components/ui/button';
@@ -23,20 +23,71 @@ export default function Login() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-white/15"><Zap className="size-5" /></span>
-          <span className="text-lg font-semibold">SalesHub</span>
+      <div className="relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex">
+        {/* layered background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 via-violet-600 to-indigo-900" />
+        <div className="absolute -left-20 -top-24 size-80 rounded-full bg-violet-300/25 blur-3xl" />
+        <div className="absolute -bottom-28 -right-10 size-96 rounded-full bg-fuchsia-400/20 blur-3xl" />
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,.7) 1px, transparent 0)',
+            backgroundSize: '24px 24px',
+            maskImage: 'linear-gradient(to bottom, black, transparent 88%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 88%)',
+          }}
+        />
+
+        {/* brand */}
+        <div className="relative flex items-center gap-2.5">
+          <span className="grid size-9 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20 backdrop-blur"><Zap className="size-5" /></span>
+          <span className="text-lg font-semibold tracking-tight">SalesHub</span>
         </div>
-        <div className="space-y-6">
-          <h1 className="max-w-md text-3xl font-semibold leading-tight">Feche mais negócios com um pipeline que trabalha por você.</h1>
-          <ul className="space-y-3 text-sm text-primary-foreground/80">
-            <li className="flex items-center gap-2"><TrendingUp className="size-4" /> Previsão de receita ponderada por etapa</li>
-            <li className="flex items-center gap-2"><Users className="size-4" /> Base de clientes centralizada</li>
-            <li className="flex items-center gap-2"><Target className="size-4" /> Pipeline Kanban com arrastar e soltar</li>
-          </ul>
+
+        {/* headline + product preview */}
+        <div className="relative space-y-9">
+          <div className="space-y-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80 ring-1 ring-white/15 backdrop-blur">
+              <span className="size-1.5 rounded-full bg-emerald-300" /> Pipeline em tempo real
+            </span>
+            <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight">
+              Seu pipeline,<br />sempre em <span className="text-violet-200">movimento</span>.
+            </h1>
+            <p className="max-w-xs text-sm leading-relaxed text-white/65">
+              Acompanhe cada negócio da prospecção ao fechamento e saiba exatamente quanto vai entrar.
+            </p>
+          </div>
+
+          {/* floating glass cards */}
+          <div className="relative h-44 max-w-md">
+            <div className="absolute right-2 top-0 w-52 rotate-[4deg] rounded-2xl border border-white/15 bg-white/10 p-4 shadow-xl backdrop-blur-md">
+              <p className="text-xs text-white/60">Previsão ponderada</p>
+              <p className="mt-1 text-xl font-semibold tabular">R$ 226 mil</p>
+              <div className="mt-3 flex items-end gap-1.5">
+                {[16, 26, 20, 32, 28, 38].map((h, i) => (
+                  <span key={i} className="w-2.5 rounded-sm bg-white/70" style={{ height: h }} />
+                ))}
+              </div>
+            </div>
+            <div className="absolute left-0 top-7 w-64 -rotate-[3deg] rounded-2xl border border-white/15 bg-white/15 p-4 shadow-2xl backdrop-blur-md">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-amber-400/90 px-2 py-0.5 text-[11px] font-semibold text-amber-950">Negociação</span>
+                <ArrowUpRight className="size-4 text-white/60" />
+              </div>
+              <p className="mt-3 text-sm font-medium">Pacote enterprise</p>
+              <p className="text-xs text-white/60">Stark Industries</p>
+              <p className="mt-2 text-2xl font-semibold tabular">R$ 24.800</p>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="h-full w-4/5 rounded-full bg-white" /></div>
+              <div className="mt-3 flex items-center gap-2">
+                <span className="grid size-6 place-items-center rounded-full bg-indigo-400 text-[10px] font-semibold">AP</span>
+                <span className="text-xs text-white/70">Ana Prado · 80% de chance</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <p className="text-xs text-primary-foreground/60">Projeto de portfólio · dados de demonstração</p>
+
+        {/* footer */}
+        <p className="relative text-xs text-white/50">Projeto de portfólio · dados de demonstração</p>
       </div>
 
       <div className="flex items-center justify-center p-6">
