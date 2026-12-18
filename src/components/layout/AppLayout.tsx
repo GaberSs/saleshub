@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
-import { KanbanSquare, LayoutDashboard, LogOut, Menu, Moon, Sun, Users, Zap, X } from 'lucide-react';
+import { CalendarCheck, FileBarChart, KanbanSquare, LayoutDashboard, LogOut, Menu, Moon, Sun, Users, Zap, X } from 'lucide-react';
 import { useApp } from '@/store';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/clients', label: 'Clientes', icon: Users },
   { to: '/pipeline', label: 'Pipeline', icon: KanbanSquare },
+  { to: '/activities', label: 'Atividades', icon: CalendarCheck },
+  { to: '/reports', label: 'Relatórios', icon: FileBarChart },
 ];
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {

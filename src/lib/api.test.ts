@@ -50,4 +50,20 @@ describe('api', () => {
     expect(after.some((c) => c.id === target.id)).toBe(false);
     expect(opps.some((o) => o.clientId === target.id)).toBe(false);
   });
+
+  it('toggles an activity done state', async () => {
+    const acts = await api.getActivities();
+    const a = acts[0];
+    const toggled = await api.toggleActivity(a.id);
+    expect(toggled.done).toBe(!a.done);
+  });
+
+  it('builds a report with totals and rows', async () => {
+    const r = await api.getReport('12m');
+    expect(r.months).toBe(12);
+    expect(r.byMonth.length).toBe(12);
+    expect(r.wonValue).toBeGreaterThanOrEqual(0);
+    expect(r.rows.length).toBe(r.wonCount);
+    expect(r.conversion).toBeLessThanOrEqual(100);
+  });
 });

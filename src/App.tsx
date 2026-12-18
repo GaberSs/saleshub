@@ -7,6 +7,8 @@ import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Clients from '@/pages/Clients';
 import Pipeline from '@/pages/Pipeline';
+import Activities from '@/pages/Activities';
+import Reports from '@/pages/Reports';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 10_000 } } });
 
@@ -35,6 +37,8 @@ export default function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/clients" element={<Clients />} />
             <Route path="/pipeline" element={<Pipeline />} />
+            <Route path="/activities" element={<Activities />} />
+            <Route path="/reports" element={<Reports />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -14,6 +14,8 @@ CRM de vendas com dashboard de funil, base de clientes e um **pipeline Kanban co
 - **Dashboard** — pipeline aberto, receita ganha, taxa de conversão e previsão de receita **ponderada pela probabilidade de cada etapa**; gráficos de receita (6 meses) e ganho por vendedor; funil por etapa.
 - **Clientes** — CRUD completo com busca com _debounce_, tipos (empresa/pessoa), tags e validação de formulário.
 - **Pipeline** — quadro Kanban por etapa (Lead → Qualificado → Proposta → Negociação → Ganho) com **drag-and-drop** (`@dnd-kit`), totais por coluna, criação rápida por etapa e ações por card (editar, marcar como perdido, excluir).
+- **Atividades** — tarefas, ligações e reuniões com filtros (todas/pendentes/concluídas), vínculo a cliente e responsável, data de vencimento com destaque de atraso e _toggle_ de conclusão.
+- **Relatórios** — desempenho por período (3/6/12 meses), ganhos vs perdidos por mês, receita por vendedor e **exportação CSV/PDF**.
 - Tema claro/escuro, layout responsivo (sidebar fixa no desktop, _drawer_ no mobile), estados de carregamento, vazio e erro.
 
 ## Stack
@@ -66,10 +68,10 @@ Copie `.env.example` para `.env` para configurar a URL da API quando o backend e
 ## Roadmap
 
 - [x] Dashboard, Clientes, Pipeline Kanban
+- [x] Atividades (tarefas, ligações, reuniões) com filtros e status
+- [x] Relatórios por período + exportação CSV/PDF
 - [x] Backend NestJS + Prisma + JWT (Swagger) — em `server/`
-- [ ] Atividades (tarefas, reuniões, follow-ups)
-- [ ] Relatórios + exportação CSV/PDF
-- [ ] Testes E2E (Playwright)
+- [x] Testes E2E (Playwright)
 
 ## Licença
 

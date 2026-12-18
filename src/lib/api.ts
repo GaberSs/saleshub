@@ -29,10 +29,23 @@ export interface Opportunity {
   closeDate: string;
   createdAt: string;
 }
+
+export type ActivityType = 'task' | 'call' | 'meeting';
+export interface Activity {
+  id: string;
+  type: ActivityType;
+  title: string;
+  dueDate: string;
+  done: boolean;
+  clientId?: string;
+  sellerId: string;
+}
+
 interface DB {
   sellers: Seller[];
   clients: Client[];
   opportunities: Opportunity[];
+  activities: Activity[];
 }
 
 /* ---------------- Store ---------------- */
@@ -87,7 +100,32 @@ function seed(): DB {
       createdAt: created.toISOString().slice(0, 10),
     });
   }
-  return { sellers, clients, opportunities };
+
+  const actTitles: { type: ActivityType; title: string }[] = [
+    { type: 'call', title: 'Ligar para alinhar proposta' },
+    { type: 'meeting', title: 'Reunião de descoberta' },
+    { type: 'task', title: 'Enviar contrato para assinatura' },
+    { type: 'call', title: 'Follow-up pós-demonstração' },
+    { type: 'task', title: 'Preparar apresentação comercial' },
+    { type: 'meeting', title: 'Call de negociação final' },
+    { type: 'task', title: 'Atualizar dados no CRM' },
+    { type: 'call', title: 'Retomar contato (sem resposta)' },
+  ];
+  const activities: Activity[] = actTitles.map((a, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + ((i * 9) % 14) - 4);
+    return {
+      id: uid('act'),
+      type: a.type,
+      title: a.title,
+      dueDate: d.toISOString().slice(0, 10),
+      done: i % 4 === 0,
+      clientId: clients[i % clients.length].id,
+      sellerId: sellers[i % sellers.length].id,
+    };
+  });
+
+  return { sellers, clients, opportunities, activities };
 }
 
 function load(): DB {
@@ -130,7 +168,7 @@ export const api = {
   },
   async createClient(dto: Omit<Client, 'id'>) { const c = { ...dto, id: uid('cli') }; db.clients.push(c); persist(); return delay(c); },
   async updateClient(id: string, dto: Partial<Client>) { db.clients = db.clients.map((c) => (c.id === id ? { ...c, ...dto } : c)); persist(); return delay(db.clients.find((c) => c.id === id)!); },
-  async deleteClient(id: string) { db.clients = db.clients.filter((c) => c.id !== id); db.opportunities = db.opportunities.filter((o) => o.clientId !== id); persist(); return delay(true); },
+  async deleteClient(id: string) { db.clients = db.clients.filter((c) => c.id !== id); db.opportunities = db.opportunities.filter((o) => o.clientId !== id); db.activities = db.activities.filter((a) => a.clientId !== id); persist(); return delay(true); },
 
   async getOpportunities() { return delay(db.opportunities.map(hydrate)); },
   async createOpportunity(dto: Omit<Opportunity, 'id' | 'createdAt'>) {
@@ -189,7 +227,87 @@ export const api = {
     });
   },
 
+  /* ---------------- Activities ---------------- */
+  async getActivities(filter?: 'pending' | 'done') {
+    let rows = db.activities.map((a) => ({
+      ...a,
+      client: a.clientId ? db.clients.find((c) => c.id === a.clientId) : undefined,
+      seller: db.sellers.find((s) => s.id === a.sellerId)!,
+    }));
+    if (filter === 'pending') rows = rows.filter((a) => !a.done);
+    if (filter === 'done') rows = rows.filter((a) => a.done);
+    rows.sort((a, b) => Number(a.done) - Number(b.done) || a.dueDate.localeCompare(b.dueDate));
+    return delay(rows);
+  },
+  async createActivity(dto: Omit<Activity, 'id' | 'done'>) {
+    const a: Activity = { ...dto, id: uid('act'), done: false };
+    db.activities.push(a); persist(); return delay(a);
+  },
+  async updateActivity(id: string, dto: Partial<Activity>) {
+    db.activities = db.activities.map((a) => (a.id === id ? { ...a, ...dto } : a));
+    persist(); return delay(db.activities.find((a) => a.id === id)!);
+  },
+  async toggleActivity(id: string) {
+    const a = db.activities.find((x) => x.id === id);
+    return this.updateActivity(id, { done: !a?.done });
+  },
+  async deleteActivity(id: string) { db.activities = db.activities.filter((a) => a.id !== id); persist(); return delay(true); },
+
+  /* ---------------- Reports ---------------- */
+  async getReport(period: '3m' | '6m' | '12m') {
+    const months = period === '3m' ? 3 : period === '6m' ? 6 : 12;
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+    const inRange = (iso: string) => new Date(iso + 'T00:00:00') >= from;
+
+    const won = db.opportunities.filter((o) => o.stage === 'won' && inRange(o.closeDate));
+    const lost = db.opportunities.filter((o) => o.stage === 'lost' && inRange(o.closeDate));
+    const open = db.opportunities.filter((o) => o.stage !== 'won' && o.stage !== 'lost');
+
+    const byMonth: { month: string; won: number; lost: number }[] = [];
+    for (let i = months - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const ym = d.toISOString().slice(0, 7);
+      byMonth.push({
+        month: ym,
+        won: won.filter((o) => o.closeDate.startsWith(ym)).reduce((a, o) => a + o.value, 0),
+        lost: lost.filter((o) => o.closeDate.startsWith(ym)).reduce((a, o) => a + o.value, 0),
+      });
+    }
+
+    const bySeller = db.sellers.map((s) => ({
+      seller: s.name,
+      color: s.color,
+      won: won.filter((o) => o.sellerId === s.id).reduce((a, o) => a + o.value, 0),
+      deals: won.filter((o) => o.sellerId === s.id).length,
+    })).filter((s) => s.deals > 0 || s.won > 0).sort((a, b) => b.won - a.won);
+
+    const rows = won.map((o) => ({
+      title: o.title,
+      company: db.clients.find((c) => c.id === o.clientId)?.company ?? '—',
+      seller: db.sellers.find((s) => s.id === o.sellerId)?.name ?? '—',
+      value: o.value,
+      closeDate: o.closeDate,
+    })).sort((a, b) => b.closeDate.localeCompare(a.closeDate));
+
+    return delay({
+      period,
+      months,
+      wonValue: won.reduce((a, o) => a + o.value, 0),
+      wonCount: won.length,
+      lostCount: lost.length,
+      openValue: open.reduce((a, o) => a + o.value, 0),
+      conversion: won.length + lost.length ? (won.length / (won.length + lost.length)) * 100 : 0,
+      avgTicket: won.length ? won.reduce((a, o) => a + o.value, 0) / won.length : 0,
+      byMonth,
+      bySeller,
+      rows,
+    });
+  },
+
   reset() { db = seed(); save(db); },
 };
 
 export type DashboardData = Awaited<ReturnType<typeof api.getDashboard>>;
+export type ReportData = Awaited<ReturnType<typeof api.getReport>>;
+export type ActivityView = Awaited<ReturnType<typeof api.getActivities>>[number];
