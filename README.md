@@ -44,7 +44,7 @@ src/
   pages/        Login, Dashboard, Clients, Pipeline
 ```
 
-A camada `lib/api.ts` simula uma API REST assíncrona (com _delay_) e persiste no `localStorage`, para que a demo rode 100% no navegador. Um **backend NestJS + Prisma + PostgreSQL** equivalente está planejado em `server/` (ver roadmap) — o front-end consome a mesma forma de dados.
+A camada `lib/api.ts` simula uma API REST assíncrona (com _delay_) e persiste no `localStorage`, para que a demo rode 100% no navegador. Um **backend NestJS + Prisma + PostgreSQL** equivalente acompanha o projeto em [`server/`](./server) (auth JWT, CRUD isolado por usuário, Swagger em `/docs`) — o front-end consome a mesma forma de dados.
 
 ## Rodando localmente
 
@@ -66,9 +66,9 @@ Copie `.env.example` para `.env` para configurar a URL da API quando o backend e
 ## Roadmap
 
 - [x] Dashboard, Clientes, Pipeline Kanban
+- [x] Backend NestJS + Prisma + JWT (Swagger) — em `server/`
 - [ ] Atividades (tarefas, reuniões, follow-ups)
 - [ ] Relatórios + exportação CSV/PDF
-- [ ] Backend NestJS + Prisma + JWT (Swagger)
 - [ ] Testes E2E (Playwright)
 
 ## Licença
