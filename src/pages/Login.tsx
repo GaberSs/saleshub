@@ -47,9 +47,6 @@ export default function Login() {
         {/* headline + product preview */}
         <div className="relative space-y-9">
           <div className="space-y-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80 ring-1 ring-white/15 backdrop-blur">
-              <span className="size-1.5 rounded-full bg-emerald-300" /> Pipeline em tempo real
-            </span>
             <h1 className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight">
               Seu pipeline,<br />sempre em <span className="text-violet-200">movimento</span>.
             </h1>
